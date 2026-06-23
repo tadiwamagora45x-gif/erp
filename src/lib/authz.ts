@@ -41,6 +41,37 @@ const MODULE_PERMISSIONS: Record<string, PermissionSet> = {
     manager: true,
     user: true,
   },
+  fleet: {
+    admin: true,
+    accountant: 'readonly',
+    manager: true,
+    user: 'readonly',
+  },
+  warehouse: {
+    admin: true,
+    accountant: 'readonly',
+    manager: true,
+    user: 'readonly',
+  },
+  assets: {
+    admin: true,
+    accountant: 'readonly',
+    manager: true,
+    user: 'readonly',
+  },
+  quotations: {
+    admin: true,
+    accountant: 'readonly',
+    manager: true,
+    user: 'readonly',
+  },
+  approval: {
+    admin: true,
+    accountant: true,
+    manager: true,
+    user: true,
+  },
+  admin: { admin: true, accountant: false, manager: false, user: false },
 };
 
 function getModuleAccess(module: string, role: UserRole): AccessLevel {

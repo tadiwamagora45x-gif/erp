@@ -48,7 +48,7 @@ export default function ARPage() {
       const res = await fetch(`/api/financial/ar?${params}`);
       if (!res.ok) throw new Error('Failed to fetch');
       const json = await res.json();
-      setData(json);
+      setData(json.items || []);
     } catch (e) {
       console.error('Failed to fetch AR', e);
     } finally {

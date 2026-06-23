@@ -28,7 +28,7 @@ export default function TrialBalancePage() {
       if (period) params.set('period', period);
       const res = await fetch(`/api/financial/trial-balance?${params}`);
       const json = await res.json();
-      setData(json);
+      setData(json.items || []);
     } catch (e) {
       console.error('Failed to fetch trial balance', e);
     } finally {

@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
@@ -27,7 +29,7 @@ export function Dialog({ open, onClose, title, description, children, className,
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div
         className={cn(
-          'relative z-50 w-full rounded-lg border border-slate-200 bg-white p-6 shadow-lg animate-in fade-in-0 zoom-in-95',
+          'relative z-50 w-full rounded-lg border border-slate-200 bg-white p-6 shadow-lg',
           sizeClasses[size],
           className
         )}

@@ -51,7 +51,7 @@ export default function SalesOrdersPage() {
       const res = await fetch(`/api/inventory/sales-orders?${params}`);
       if (!res.ok) throw new Error('Failed to fetch');
       const json = await res.json();
-      setData(json);
+      setData(json.items || []);
     } catch (e) {
       console.error('Failed to fetch sales orders', e);
     } finally {

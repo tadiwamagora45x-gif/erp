@@ -48,7 +48,7 @@ export default function SuppliersPage() {
       const res = await fetch(`/api/crm/suppliers?${params}`);
       if (!res.ok) throw new Error('Failed to fetch');
       const json = await res.json();
-      setData(json);
+      setData(json.items || []);
     } catch (e) {
       console.error('Failed to fetch suppliers', e);
     } finally {

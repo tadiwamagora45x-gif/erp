@@ -71,7 +71,7 @@ export default function TransactionHistoryPage() {
       if (dateTo) params.set('dateTo', dateTo);
       const res = await fetch(`/api/pos/transactions?${params.toString()}`);
       const data = await res.json();
-      setTransactions(Array.isArray(data) ? data : data.data || []);
+      setTransactions(Array.isArray(data) ? data : data.items || []);
     } catch {
       setTransactions([]);
     } finally {

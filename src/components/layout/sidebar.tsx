@@ -8,6 +8,7 @@ import { canAccessModule } from '@/lib/authz';
 import type { UserRole } from '@/lib/authz';
 import {
   LayoutDashboard,
+  MessageCircle,
   BookOpen,
   FileText,
   Book,
@@ -19,7 +20,18 @@ import {
   ShoppingCart,
   Truck,
   Users,
+  Warehouse,
   Building2,
+  User,
+  Settings,
+  Target,
+  PhoneCall,
+  Kanban,
+  Clock,
+  CheckSquare,
+  AlertTriangle,
+  BarChart3,
+  PackageCheck,
   ChevronDown,
   ChevronRight,
   LucideIcon,
@@ -28,6 +40,7 @@ import { useState } from 'react';
 
 const iconMap: Record<string, LucideIcon> = {
   LayoutDashboard,
+  MessageCircle,
   BookOpen,
   FileText,
   Book,
@@ -39,7 +52,18 @@ const iconMap: Record<string, LucideIcon> = {
   ShoppingCart,
   Truck,
   Users,
+  Warehouse,
   Building2,
+  User,
+  Settings,
+  Target,
+  PhoneCall,
+  Kanban,
+  Clock,
+  CheckSquare,
+  AlertTriangle,
+  BarChart3,
+  PackageCheck,
 };
 
 const navGroups = [
@@ -47,6 +71,8 @@ const navGroups = [
     group: 'Main',
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: 'LayoutDashboard' },
+      { label: 'Chatbot', href: '/chatbot', icon: 'MessageCircle' },
+      { label: 'Approvals', href: '/approvals', icon: 'CheckSquare' },
     ],
   },
   {
@@ -70,10 +96,47 @@ const navGroups = [
     ],
   },
   {
+    group: 'Warehouse',
+    items: [
+      { label: 'Warehouses', href: '/warehouses', icon: 'Warehouse' },
+    ],
+  },
+  {
     group: 'CRM',
     items: [
+      { label: 'CRM Dashboard', href: '/crm/dashboard', icon: 'BarChart3' },
+      { label: 'Leads', href: '/crm/leads', icon: 'PhoneCall' },
+      { label: 'Opportunities', href: '/crm/opportunities', icon: 'Target' },
+      { label: 'Pipeline', href: '/crm/pipeline', icon: 'Kanban' },
       { label: 'Customers', href: '/crm/customers', icon: 'Users' },
       { label: 'Suppliers', href: '/crm/suppliers', icon: 'Building2' },
+      { label: 'Activities', href: '/crm/activities', icon: 'Clock' },
+      { label: 'Tasks', href: '/crm/tasks', icon: 'CheckSquare' },
+      { label: 'Credit Control', href: '/crm/credit', icon: 'AlertTriangle' },
+    ],
+  },
+  {
+    group: 'Sales',
+    items: [
+      { label: 'Quotations', href: '/quotations', icon: 'FileText' },
+    ],
+  },
+  {
+    group: 'Operations',
+    items: [
+      { label: 'Fleet Dashboard', href: '/fleet', icon: 'BarChart3' },
+      { label: 'Vehicles', href: '/fleet/vehicles', icon: 'Truck' },
+      { label: 'Drivers', href: '/fleet/drivers', icon: 'Users' },
+      { label: 'Trips', href: '/fleet/trips', icon: 'Target' },
+      { label: 'Maintenance', href: '/fleet/maintenance', icon: 'Settings' },
+      { label: 'Fuel', href: '/fleet/fuel', icon: 'Wallet' },
+      { label: 'Deliveries', href: '/fleet/deliveries', icon: 'PackageCheck' },
+    ],
+  },
+  {
+    group: 'Assets',
+    items: [
+      { label: 'Fixed Assets', href: '/assets', icon: 'Building2' },
     ],
   },
   {
@@ -82,6 +145,20 @@ const navGroups = [
       { label: 'POS Terminal', href: '/pos', icon: 'ShoppingCart' },
       { label: 'Sessions', href: '/pos/sessions', icon: 'Receipt' },
       { label: 'History', href: '/pos/history', icon: 'FileText' },
+      { label: 'Mobile POS', href: '/mobile', icon: 'Smartphone' },
+    ],
+  },
+  {
+    group: 'System',
+    items: [
+      { label: 'My Profile', href: '/dashboard/profile', icon: 'User' },
+      { label: 'Settings', href: '/dashboard/settings', icon: 'Settings' },
+    ],
+  },
+  {
+    group: 'Administration',
+    items: [
+      { label: 'Companies', href: '/admin/companies', icon: 'Building2' },
     ],
   },
 ];
@@ -100,9 +177,14 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const moduleMap: Record<string, string> = {
     Financial: 'financial',
     Inventory: 'inventory',
+    Warehouse: 'warehouse',
     CRM: 'crm',
+    Sales: 'quotations',
+    Operations: 'fleet',
+    Assets: 'assets',
     POS: 'pos',
     Main: 'main',
+    Administration: 'admin',
   };
 
   const visibleGroups = isLoading

@@ -43,7 +43,7 @@ export default function CoaPage() {
       if (typeFilter) params.set('type', typeFilter);
       const res = await fetch(`/api/financial/coa?${params}`);
       const json = await res.json();
-      setData(json);
+      setData(json.items || []);
     } catch (e) {
       console.error('Failed to fetch accounts', e);
     } finally {

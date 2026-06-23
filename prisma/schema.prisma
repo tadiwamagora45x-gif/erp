@@ -7,10 +7,72 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============ MULTI-TENANT ============
+
+model ErpCompany {
+  id               String   @id @default(uuid())
+  code             String   @unique
+  name             String
+  email            String?
+  phone            String?
+  address          String?
+  city             String?
+  country          String?
+  taxNumber        String?  @map("tax_number")
+  subscriptionPlan String   @default("free") @map("subscription_plan")
+  status           String   @default("active")
+  logo             String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  branches      ErpBranch[]
+  subscriptions ErpSubscription[]
+  users         ErpUser[]
+
+  @@map("erp_companies")
+}
+
+model ErpBranch {
+  id        String    @id @default(uuid())
+  companyId String    @map("company_id")
+  company   ErpCompany @relation(fields: [companyId], references: [id])
+  code      String
+  name      String
+  address   String?
+  phone     String?
+  email     String?
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("erp_branches")
+}
+
+model ErpSubscription {
+  id            String    @id @default(uuid())
+  companyId     String    @map("company_id")
+  company       ErpCompany @relation(fields: [companyId], references: [id])
+  plan          String    @default("free")
+  status        String    @default("active")
+  startDate     DateTime  @map("start_date")
+  endDate       DateTime? @map("end_date")
+  maxUsers      Int       @default(5) @map("max_users")
+  maxWarehouses Int       @default(1) @map("max_warehouses")
+  maxBranches   Int       @default(1) @map("max_branches")
+  maxStorage    Int       @default(100) @map("max_storage")
+  price         Decimal?  @db.Decimal(10, 2)
+  currency      String    @default("USD")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@map("erp_subscriptions")
+}
+
 // ============ CORE FINANCIAL ============
 
 model ErpChartOfAccounts {
   id        String   @id @default(uuid())
+  companyId String   @default("") @map("company_id")
   code      String   @unique
   name      String
   type      String
@@ -32,6 +94,7 @@ model ErpChartOfAccounts {
 
 model ErpJournalEntry {
   id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
   entryNumber String   @unique @map("entry_number")
   description String
   entryDate   DateTime @map("entry_date")
@@ -49,6 +112,7 @@ model ErpJournalEntry {
 
 model ErpJournalLine {
   id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
   entryId     String   @map("entry_id")
   accountId   String   @map("account_id")
   description String?
@@ -65,6 +129,7 @@ model ErpJournalLine {
 
 model ErpAccountReceivable {
   id            String   @id @default(uuid())
+  companyId     String   @default("") @map("company_id")
   invoiceNumber String   @unique @map("invoice_number")
   customerId    String   @map("customer_id")
   customerName  String   @map("customer_name")
@@ -85,6 +150,7 @@ model ErpAccountReceivable {
 
 model ErpAccountPayable {
   id            String   @id @default(uuid())
+  companyId     String   @default("") @map("company_id")
   billNumber    String   @unique @map("bill_number")
   supplierId    String   @map("supplier_id")
   supplierName  String   @map("supplier_name")
@@ -105,6 +171,7 @@ model ErpAccountPayable {
 
 model ErpCashbook {
   id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
   entryNumber String   @unique @map("entry_number")
   entryDate   DateTime @map("entry_date")
   type        String
@@ -124,6 +191,7 @@ model ErpCashbook {
 
 model ErpProduct {
   id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
   code        String   @unique
   name        String
   description String?
@@ -144,6 +212,7 @@ model ErpProduct {
 
 model ErpProductCategory {
   id        String   @id @default(uuid())
+  companyId String   @default("") @map("company_id")
   name      String
   parentId  String?  @map("parent_id")
   createdAt DateTime @default(now()) @map("created_at")
@@ -153,6 +222,7 @@ model ErpProductCategory {
 
 model ErpSalesOrder {
   id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
   orderNumber String   @unique @map("order_number")
   customerId  String   @map("customer_id")
   customerName String  @map("customer_name")
@@ -174,6 +244,7 @@ model ErpSalesOrder {
 
 model ErpSalesOrderLine {
   id        String  @id @default(uuid())
+  companyId String  @default("") @map("company_id")
   orderId   String  @map("order_id")
   productId String  @map("product_id")
   productName String @map("product_name")
@@ -188,6 +259,7 @@ model ErpSalesOrderLine {
 
 model ErpPurchaseOrder {
   id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
   poNumber    String   @unique @map("po_number")
   supplierId  String   @map("supplier_id")
   supplierName String  @map("supplier_name")
@@ -209,6 +281,7 @@ model ErpPurchaseOrder {
 
 model ErpPurchaseOrderLine {
   id        String  @id @default(uuid())
+  companyId String  @default("") @map("company_id")
   poId      String  @map("po_id")
   productId String  @map("product_id")
   productName String @map("product_name")
@@ -221,33 +294,253 @@ model ErpPurchaseOrderLine {
   @@map("erp_purchase_order_lines")
 }
 
+// ============ WAREHOUSE MANAGEMENT ============
+
+model ErpWarehouse {
+  id        String   @id @default(uuid())
+  companyId String   @map("company_id")
+  code      String
+  name      String
+  address   String?
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  bins   ErpWarehouseBin[]
+  stocks ErpProductStock[]
+
+  @@map("erp_warehouses")
+}
+
+model ErpWarehouseBin {
+  id          String       @id @default(uuid())
+  warehouseId String       @map("warehouse_id")
+  warehouse   ErpWarehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  code        String
+  description String?
+
+  @@map("erp_warehouse_bins")
+}
+
+model ErpProductStock {
+  id                String      @id @default(uuid())
+  companyId         String      @map("company_id")
+  productId         String      @map("product_id")
+  warehouseId       String      @map("warehouse_id")
+  warehouse         ErpWarehouse @relation(fields: [warehouseId], references: [id])
+  quantityOnHand    Decimal     @default(0) @db.Decimal(15, 2) @map("quantity_on_hand")
+  quantityReserved  Decimal     @default(0) @db.Decimal(15, 2) @map("quantity_reserved")
+  quantityAvailable Decimal     @default(0) @db.Decimal(15, 2) @map("quantity_available")
+  lastCountedAt     DateTime?   @map("last_counted_at")
+
+  @@unique([productId, warehouseId])
+  @@map("erp_product_stock")
+}
+
+model ErpInventoryMovement {
+  id              String   @id @default(uuid())
+  companyId       String   @map("company_id")
+  movementNumber  String   @unique @map("movement_number")
+  productId       String   @map("product_id")
+  warehouseId     String   @map("warehouse_id")
+  movementType    String   @map("movement_type")
+  quantity        Decimal  @db.Decimal(15, 2)
+  unitCost        Decimal  @default(0) @db.Decimal(15, 2) @map("unit_cost")
+  referenceType   String?  @map("reference_type")
+  referenceId     String?  @map("reference_id")
+  createdBy       String   @map("created_by")
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("erp_inventory_movements")
+}
+
+// ============ GOODS RECEIVED NOTES ============
+
+model ErpGoodsReceivedNote {
+  id          String   @id @default(uuid())
+  companyId   String   @map("company_id")
+  grnNumber   String   @unique @map("grn_number")
+  poId        String?  @map("po_id")
+  supplierName String? @map("supplier_name")
+  warehouseId String   @map("warehouse_id")
+  receivedDate String? @map("received_date")
+  status      String   @default("Draft")
+  notes       String?  @db.Text
+  createdBy   String   @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  lines       ErpGRNLine[]
+
+  @@map("erp_goods_received_notes")
+}
+
+model ErpGRNLine {
+  id          String              @id @default(uuid())
+  grnId       String              @map("grn_id")
+  grn         ErpGoodsReceivedNote @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  productId   String              @map("product_id")
+  productName String              @map("product_name")
+  orderedQty  Decimal             @default(0) @db.Decimal(15, 2) @map("ordered_qty")
+  receivedQty Decimal             @default(0) @db.Decimal(15, 2) @map("received_qty")
+  unitCost    Decimal             @default(0) @db.Decimal(15, 2) @map("unit_cost")
+
+  @@map("erp_grn_lines")
+}
+
+// ============ STOCK TRANSFERS ============
+
+model ErpStockTransfer {
+  id                String   @id @default(uuid())
+  companyId         String   @map("company_id")
+  transferNumber    String   @unique @map("transfer_number")
+  sourceWarehouseId String   @map("source_warehouse_id")
+  destWarehouseId   String   @map("dest_warehouse_id")
+  status            String   @default("Draft")
+  notes             String?  @db.Text
+  createdBy         String   @map("created_by")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  lines             ErpStockTransferLine[]
+
+  @@map("erp_stock_transfers")
+}
+
+model ErpStockTransferLine {
+  id          String           @id @default(uuid())
+  transferId  String           @map("transfer_id")
+  transfer    ErpStockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  productId   String           @map("product_id")
+  productName String           @map("product_name")
+  quantity    Decimal          @db.Decimal(15, 2)
+  unitCost    Decimal          @default(0) @db.Decimal(15, 2) @map("unit_cost")
+
+  @@map("erp_stock_transfer_lines")
+}
+
+// ============ STOCK COUNTS ============
+
+model ErpStockCount {
+  id            String   @id @default(uuid())
+  companyId     String   @map("company_id")
+  countNumber   String   @unique @map("count_number")
+  warehouseId   String   @map("warehouse_id")
+  countType     String   @default("Physical") @map("count_type")
+  status        String   @default("Draft")
+  countedBy     String?  @map("counted_by")
+  countedDate   DateTime? @map("counted_date")
+  notes         String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  lines         ErpStockCountLine[]
+
+  @@map("erp_stock_counts")
+}
+
+model ErpStockCountLine {
+  id            String       @id @default(uuid())
+  countId       String       @map("count_id")
+  count         ErpStockCount @relation(fields: [countId], references: [id], onDelete: Cascade)
+  productId     String       @map("product_id")
+  productName   String       @map("product_name")
+  systemQty     Decimal      @default(0) @db.Decimal(15, 2) @map("system_qty")
+  countedQty    Decimal      @default(0) @db.Decimal(15, 2) @map("counted_qty")
+  variance      Decimal      @default(0) @db.Decimal(15, 2)
+
+  @@map("erp_stock_count_lines")
+}
+
+// ============ QUOTATIONS ============
+
+model ErpQuotation {
+  id              String   @id @default(uuid())
+  companyId       String   @map("company_id")
+  quotationNumber String   @unique @map("quotation_number")
+  customerId      String?  @map("customer_id")
+  customerName    String   @map("customer_name")
+  leadId          String?  @map("lead_id")
+  opportunityId   String?  @map("opportunity_id")
+  quotationDate   String   @map("quotation_date")
+  validUntil      String?  @map("valid_until")
+  status          String   @default("Draft")
+  subtotal        Decimal  @db.Decimal(15, 2)
+  taxAmount       Decimal  @default(0) @db.Decimal(15, 2) @map("tax_amount")
+  discount        Decimal  @default(0) @db.Decimal(15, 2)
+  total           Decimal  @db.Decimal(15, 2)
+  currency        String   @default("USD")
+  notes           String?  @db.Text
+  versionCount    Int      @default(1) @map("version_count")
+  createdBy       String   @map("created_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  lines           ErpQuotationLine[]
+  versions        ErpQuotationVersion[]
+
+  @@map("erp_quotations")
+}
+
+model ErpQuotationLine {
+  id          String       @id @default(uuid())
+  quotationId String       @map("quotation_id")
+  quotation   ErpQuotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  productId   String       @map("product_id")
+  productName String       @map("product_name")
+  description String?
+  quantity    Decimal      @db.Decimal(15, 2)
+  unitPrice   Decimal      @db.Decimal(15, 2) @map("unit_price")
+  total       Decimal      @db.Decimal(15, 2)
+
+  @@map("erp_quotation_lines")
+}
+
+model ErpQuotationVersion {
+  id            String       @id @default(uuid())
+  quotationId   String       @map("quotation_id")
+  quotation     ErpQuotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  versionNumber Int          @map("version_number")
+  changeNotes   String?      @map("change_notes")
+  snapshot      Json
+  createdBy     String       @map("created_by")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@map("erp_quotation_versions")
+}
+
 // ============ CRM ============
 
 model ErpCustomer {
-  id          String   @id @default(uuid())
-  code        String   @unique
-  name        String
-  type        String   @default("company")
-  contactPerson String? @map("contact_person")
-  email       String?
-  phone       String?
-  mobile      String?
-  address     String?
-  city        String?
-  country     String?
-  taxId       String?  @map("tax_id")
-  creditLimit Decimal  @default(0) @db.Decimal(15, 2) @map("credit_limit")
-  balance     Decimal  @default(0) @db.Decimal(15, 2)
-  notes       String?
-  isActive    Boolean  @default(true) @map("is_active")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id            String   @id @default(uuid())
+  companyId     String   @default("") @map("company_id")
+  code          String   @unique
+  name          String
+  type          String   @default("company")
+  contactPerson String?  @map("contact_person")
+  email         String?
+  phone         String?
+  mobile        String?
+  address       String?
+  city          String?
+  country       String?
+  taxId         String?  @map("tax_id")
+  creditLimit   Decimal  @default(0) @db.Decimal(15, 2) @map("credit_limit")
+  balance       Decimal  @default(0) @db.Decimal(15, 2)
+  notes         String?
+  isActive      Boolean  @default(true) @map("is_active")
+  assignedToUserId String? @map("assigned_to_user_id")
+  creditStatus  String   @default("Good") @map("credit_status")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
   @@map("erp_customers")
 }
 
 model ErpSupplier {
   id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
   code        String   @unique
   name        String
   contactPerson String? @map("contact_person")
@@ -267,12 +560,91 @@ model ErpSupplier {
   @@map("erp_suppliers")
 }
 
-// ============ USERS & AUTH ============
+model ErpLead {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  code            String   @unique
+  companyName     String   @map("company_name")
+  contactPerson   String?  @map("contact_person")
+  email           String?
+  phone           String?
+  city            String?
+  source          String   @default("Website")
+  estimatedValue  Decimal  @default(0) @db.Decimal(15, 2) @map("estimated_value")
+  assignedToUserId String? @map("assigned_to_user_id")
+  notes           String?  @db.Text
+  status          String   @default("New")
+  convertedToCustomerId String? @map("converted_to_customer_id")
+  convertedToOpportunityId String? @map("converted_to_opportunity_id")
+  convertedAt     DateTime? @map("converted_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("erp_leads")
+}
+
+model ErpOpportunity {
+  id                String   @id @default(uuid())
+  companyId         String   @default("") @map("company_id")
+  code              String   @unique
+  title             String
+  customerId        String?  @map("customer_id")
+  leadId            String?  @map("lead_id")
+  assignedToUserId  String?  @map("assigned_to_user_id")
+  estimatedValue    Decimal  @default(0) @db.Decimal(15, 2) @map("estimated_value")
+  probability       Int      @default(10)
+  expectedCloseDate DateTime? @map("expected_close_date")
+  stage             String   @default("New")
+  notes             String?  @db.Text
+  wonAt             DateTime? @map("won_at")
+  lostAt            DateTime? @map("lost_at")
+  lostReason        String?  @map("lost_reason")
+  linkedQuotationId String?  @map("linked_quotation_id")
+  quotationCount    Int      @default(0) @map("quotation_count")
+  lastQuotedDate    DateTime? @map("last_quoted_date")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("erp_opportunities")
+}
+
+model ErpActivity {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  customerId      String?  @map("customer_id")
+  leadId          String?  @map("lead_id")
+  opportunityId   String?  @map("opportunity_id")
+  type            String
+  note            String   @db.Text
+  createdByUserId String   @map("created_by_user_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("erp_activities")
+}
+
+model ErpTask {
+  id              String    @id @default(uuid())
+  companyId       String    @default("") @map("company_id")
+  title           String
+  description     String?   @db.Text
+  dueDate         DateTime  @map("due_date")
+  assignedToUserId String?  @map("assigned_to_user_id")
+  customerId      String?   @map("customer_id")
+  leadId          String?   @map("lead_id")
+  opportunityId   String?   @map("opportunity_id")
+  createdByUserId String    @map("created_by_user_id")
+  status          String    @default("Pending")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("erp_tasks")
+}
 
 // ============ POINT OF SALE ============
 
 model ErpPosSession {
   id             String   @id @default(uuid())
+  companyId      String   @default("") @map("company_id")
   sessionNumber  String   @unique @map("session_number")
   openedAt       DateTime @default(now()) @map("opened_at")
   closedAt       DateTime? @map("closed_at")
@@ -294,6 +666,7 @@ model ErpPosSession {
 
 model ErpPosTransaction {
   id                String   @id @default(uuid())
+  companyId         String   @default("") @map("company_id")
   transactionNumber String   @unique @map("transaction_number")
   sessionId         String   @map("session_id")
   session           ErpPosSession @relation(fields: [sessionId], references: [id])
@@ -320,6 +693,7 @@ model ErpPosTransaction {
 
 model ErpPosTransactionLine {
   id            String  @id @default(uuid())
+  companyId     String  @default("") @map("company_id")
   transactionId String  @map("transaction_id")
   transaction   ErpPosTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
   productId     String  @map("product_id")
@@ -334,6 +708,7 @@ model ErpPosTransactionLine {
 
 model ErpPosPayment {
   id            String  @id @default(uuid())
+  companyId     String  @default("") @map("company_id")
   transactionId String  @map("transaction_id")
   transaction   ErpPosTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
   method        String
@@ -347,14 +722,389 @@ model ErpPosPayment {
 // ============ USERS & AUTH ============
 
 model ErpUser {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  name      String
-  role      String   @default("user")
-  isActive  Boolean  @default(true) @map("is_active")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id           String   @id @default(uuid())
+  companyId    String?  @map("company_id")
+  email        String   @unique
+  password     String
+  name         String
+  role         String   @default("user")
+  avatar       String?  @db.Text
+  phone        String?
+  department   String?
+  isActive     Boolean  @default(true) @map("is_active")
+  isSuperAdmin Boolean  @default(false) @map("is_super_admin")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  company      ErpCompany? @relation(fields: [companyId], references: [id])
 
   @@map("erp_users")
 }
+
+model ErpSettings {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("erp_settings")
+}
+
+// ============ FLEET INTEGRATION ============
+
+model FleetVehicle {
+  id                String   @id
+  companyId         String   @default("") @map("company_id")
+  fleetId           String   @unique @map("fleet_id")
+  plateNumber       String   @map("plate_number")
+  name              String?
+  type              String
+  model             String?
+  capacity          String?
+  status            String   @default("Idle")
+  fuelRate          Decimal  @default(0) @db.Decimal(5, 2) @map("fuel_rate")
+  mileage           Int      @default(0)
+  nextServiceMileage Int     @default(20000) @map("next_service_mileage")
+  lastServiceDate   String?  @map("last_service_date")
+  driverId          String?  @map("driver_id")
+  driverName        String?  @map("driver_name")
+  imageUrl          String?  @map("image_url")
+  syncedAt          DateTime @default(now()) @map("synced_at")
+
+  @@map("fleet_vehicles")
+}
+
+model FleetDriver {
+  id              String   @id
+  companyId       String   @default("") @map("company_id")
+  fleetId         String   @unique @map("fleet_id")
+  name            String
+  status          String   @default("Off Duty")
+  licenseClass    String?  @map("license_class")
+  assignedTruckId String?  @map("assigned_truck_id")
+  assignedTruckPlate String? @map("assigned_truck_plate")
+  phone           String?
+  email           String?
+  rating          Decimal  @default(5.0) @db.Decimal(3, 2)
+  tripsCompleted  Int      @default(0) @map("trips_completed")
+  idNumber        String?  @map("id_number")
+  syncedAt        DateTime @default(now()) @map("synced_at")
+
+  @@map("fleet_drivers")
+}
+
+model FleetTrip {
+  id            String   @id
+  companyId     String   @default("") @map("company_id")
+  fleetId       String   @unique @map("fleet_id")
+  title         String
+  cargoType     String?  @map("cargo_type")
+  weight        Decimal  @default(0) @db.Decimal(10, 2)
+  source        String?
+  destination   String?
+  status        String   @default("Pending")
+  driverId      String?  @map("driver_id")
+  driverName    String?  @map("driver_name")
+  truckId       String?  @map("truck_id")
+  truckPlate    String?  @map("truck_plate")
+  scheduledDate String?  @map("scheduled_date")
+  dispatchTime  String?  @map("dispatch_time")
+  completionTime String? @map("completion_time")
+  fuelAllocated Decimal  @default(0) @db.Decimal(10, 2) @map("fuel_allocated")
+  income        Decimal  @default(0) @db.Decimal(10, 2)
+  syncedAt      DateTime @default(now()) @map("synced_at")
+
+  @@map("fleet_trips")
+}
+
+model FleetMaintenance {
+  id              String   @id
+  companyId       String   @default("") @map("company_id")
+  fleetId         String   @unique @map("fleet_id")
+  truckId         String   @map("truck_id")
+  truckPlate      String?  @map("truck_plate")
+  serviceType     String   @map("service_type")
+  cost            Decimal  @default(0) @db.Decimal(10, 2)
+  status          String   @default("Scheduled")
+  scheduledDate   String?  @map("scheduled_date")
+  completedDate   String?  @map("completed_date")
+  technicianName  String?  @map("technician_name")
+  notes           String?  @db.Text
+  priority        String   @default("Medium")
+  syncedAt        DateTime @default(now()) @map("synced_at")
+
+  @@map("fleet_maintenance")
+}
+
+model FleetFuelLog {
+  id          String   @id
+  companyId   String   @default("") @map("company_id")
+  fleetId     String   @unique @map("fleet_id")
+  truckId     String   @map("truck_id")
+  truckPlate  String?  @map("truck_plate")
+  driverId    String   @map("driver_id")
+  driverName  String?  @map("driver_name")
+  litres      Decimal  @default(0) @db.Decimal(10, 2)
+  cost        Decimal  @default(0) @db.Decimal(10, 2)
+  odometer    Int      @default(0)
+  location    String?
+  date        String?
+  fuelType    String   @default("Diesel") @map("fuel_type")
+  syncedAt    DateTime @default(now()) @map("synced_at")
+
+  @@map("fleet_fuel_logs")
+}
+
+model FleetDelivery {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  deliveryNumber  String   @unique @map("delivery_number")
+  salesOrderId    String?  @map("sales_order_id")
+  vehicleId       String?  @map("vehicle_id")
+  vehiclePlate    String?  @map("vehicle_plate")
+  driverId        String?  @map("driver_id")
+  driverName      String?  @map("driver_name")
+  customerId      String?  @map("customer_id")
+  customerName    String?  @map("customer_name")
+  destination     String?
+  scheduledDate   String?  @map("scheduled_date")
+  actualDate      String?  @map("actual_date")
+  status          String   @default("Pending")
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("fleet_deliveries")
+}
+
+// ============ FIXED ASSETS ============
+
+model ErpAsset {
+  id              String   @id @default(uuid())
+  companyId       String   @map("company_id")
+  assetNumber     String   @unique @map("asset_number")
+  name            String
+  categoryId      String?  @map("category_id")
+  purchaseDate    DateTime? @map("purchase_date")
+  purchaseCost    Decimal  @db.Decimal(15, 2) @map("purchase_cost")
+  salvageValue    Decimal  @default(0) @db.Decimal(15, 2) @map("salvage_value")
+  usefulLife      Int      @default(5) @map("useful_life")
+  depreciationMethod String @default("Straight Line") @map("depreciation_method")
+  currentValue    Decimal  @default(0) @db.Decimal(15, 2) @map("current_value")
+  accumulatedDep  Decimal  @default(0) @db.Decimal(15, 2) @map("accumulated_dep")
+  location        String?
+  status          String   @default("Active")
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("erp_assets")
+}
+
+model ErpAssetCategory {
+  id        String @id @default(uuid())
+  companyId String @map("company_id")
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("erp_asset_categories")
+}
+
+model ErpDepreciationEntry {
+  id          String   @id @default(uuid())
+  companyId   String   @map("company_id")
+  assetId     String   @map("asset_id")
+  period      String
+  amount      Decimal  @db.Decimal(15, 2)
+  entryDate   DateTime @map("entry_date")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("erp_depreciation_entries")
+}
+
+// ============ APPROVAL WORKFLOW ENGINE ============
+
+model ApprovalRule {
+  id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
+  name        String
+  module      String
+  action      String
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  priority    Int      @default(1)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  steps       ApprovalStep[]
+  conditions  ApprovalCondition[]
+
+  @@map("approval_rules")
+}
+
+model ApprovalStep {
+  id              String       @id @default(uuid())
+  companyId       String       @default("") @map("company_id")
+  ruleId          String       @map("rule_id")
+  rule            ApprovalRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  stepNumber      Int          @map("step_number")
+  approverRole    String?      @map("approver_role")
+  approverUserId  String?      @map("approver_user_id")
+  isRequired      Boolean      @default(true) @map("is_required")
+  createdAt       DateTime     @default(now()) @map("created_at")
+
+  @@map("approval_steps")
+}
+
+model ApprovalCondition {
+  id        String       @id @default(uuid())
+  companyId String       @default("") @map("company_id")
+  ruleId    String       @map("rule_id")
+  rule      ApprovalRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  fieldName String       @map("field_name")
+  operator  String
+  value     String       @db.Text
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@map("approval_conditions")
+}
+
+model ApprovalRequest {
+  id            String   @id @default(uuid())
+  companyId     String   @default("") @map("company_id")
+  requestNumber String   @unique @map("request_number")
+  module        String
+  recordId      String   @map("record_id")
+  action        String
+  title         String
+  payload       Json?
+  status        String   @default("Pending")
+  requestedBy   String   @map("requested_by")
+  requestorName String?  @map("requestor_name")
+  currentStep   Int      @default(1) @map("current_step")
+  totalSteps    Int      @default(1) @map("total_steps")
+  requestedAt   DateTime @default(now()) @map("requested_at")
+  approvedAt    DateTime? @map("approved_at")
+  rejectedAt    DateTime? @map("rejected_at")
+  completedBy   String?  @map("completed_by")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  actions       ApprovalAction[]
+
+  @@map("approval_requests")
+}
+
+model ApprovalAction {
+  id            String          @id @default(uuid())
+  companyId     String          @default("") @map("company_id")
+  requestId     String          @map("request_id")
+  request       ApprovalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  stepNumber    Int             @map("step_number")
+  approverId    String          @map("approver_id")
+  approverName  String?         @map("approver_name")
+  action        String
+  comments      String?         @db.Text
+  actionDate    DateTime        @default(now()) @map("action_date")
+
+  @@map("approval_actions")
+}
+
+model ErpAuditLog {
+  id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
+  userId      String   @map("user_id")
+  userName    String?  @map("user_name")
+  module      String
+  action      String
+  recordId    String?  @map("record_id")
+  oldValue    String?  @db.Text @map("old_value")
+  newValue    String?  @db.Text @map("new_value")
+  comments    String?  @db.Text
+  ipAddress   String?  @map("ip_address")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("erp_audit_logs")
+}
+
+// ============ MOBILE POS ============
+
+model ErpMobileDevice {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  deviceId        String   @unique @map("device_id")
+  deviceName      String   @map("device_name")
+  platform        String   @default("android")
+  appVersion      String?  @map("app_version")
+  lastSeenAt      DateTime @default(now()) @map("last_seen_at")
+  lastSyncAt      DateTime? @map("last_sync_at")
+  isOnline        Boolean  @default(false) @map("is_online")
+  syncStatus      String   @default("synced") @map("sync_status")
+  totalOrders     Int      @default(0) @map("total_orders")
+  totalSales      Decimal  @default(0) @db.Decimal(15, 2) @map("total_sales")
+  registeredAt    DateTime @default(now()) @map("registered_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  users           ErpMobileUser[]
+  sales           ErpMobileSale[]
+  syncLogs        ErpMobileSyncLog[]
+
+  @@map("erp_mobile_devices")
+}
+
+model ErpMobileUser {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  deviceId        String   @map("device_id")
+  device          ErpMobileDevice @relation(fields: [deviceId], references: [deviceId])
+  username        String
+  displayName     String   @map("display_name")
+  role            String   @default("sales_rep")
+  isActive        Boolean  @default(true) @map("is_active")
+  lastLoginAt     DateTime? @map("last_login_at")
+  totalOrders     Int      @default(0) @map("total_orders")
+  totalSales      Decimal  @default(0) @db.Decimal(15, 2) @map("total_sales")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("erp_mobile_users")
+}
+
+model ErpMobileSale {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  deviceId        String   @map("device_id")
+  device          ErpMobileDevice @relation(fields: [deviceId], references: [deviceId])
+  userId          String?  @map("user_id")
+  orderNumber     String   @map("order_number")
+  customerName    String   @map("customer_name")
+  customerId      String?  @map("customer_id")
+  salesRepName    String?  @map("sales_rep_name")
+  subtotal        Decimal  @db.Decimal(15, 2)
+  tax             Decimal  @default(0) @db.Decimal(15, 2)
+  grandTotal      Decimal  @db.Decimal(15, 2) @map("grand_total")
+  itemsCount      Int      @default(0) @map("items_count")
+  items           Json?
+  status          String   @default("confirmed")
+  syncedAt        DateTime @default(now()) @map("synced_at")
+  soldAt          DateTime @default(now()) @map("sold_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("erp_mobile_sales")
+}
+
+model ErpMobileSyncLog {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  deviceId        String   @map("device_id")
+  device          ErpMobileDevice @relation(fields: [deviceId], references: [deviceId])
+  action          String
+  status          String   @default("success")
+  details         String?  @db.Text
+  recordsCount    Int      @default(0) @map("records_count")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("erp_mobile_sync_logs")
+}
+

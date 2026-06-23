@@ -31,7 +31,7 @@ export function DropdownMenu({ trigger, children, align = 'right', className }: 
       {open && (
         <div
           className={cn(
-            'absolute z-50 mt-2 min-w-[12rem] rounded-md border border-slate-200 bg-white p-1 shadow-lg animate-in fade-in-0 zoom-in-95',
+            'absolute z-50 mt-2 min-w-[12rem] rounded-md border border-slate-200 bg-white p-1 shadow-lg',
             align === 'right' ? 'right-0' : 'left-0',
             className
           )}

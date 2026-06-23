@@ -6,7 +6,9 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { Loader } from '@/components/ui/loader';
+import Lightfall from '@/components/Lightfall';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -43,8 +45,27 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-mine-blue-950 via-mine-blue-900 to-slate-900">
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-50" />
+    <div className="min-h-screen flex items-center justify-center relative">
+      <div className="absolute inset-0 z-0">
+        <Lightfall
+          className=""
+          dpr={undefined}
+          mixBlendMode={undefined}
+          colors={['#1e40af', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe']}
+          backgroundColor="#0f172a"
+          speed={0.4}
+          streakCount={3}
+          glow={1}
+          density={0.7}
+          twinkle={1.2}
+          zoom={2.5}
+          backgroundGlow={0.5}
+          opacity={0.7}
+          mouseInteraction={true}
+          mouseStrength={0.5}
+          mouseRadius={1}
+        />
+      </div>
       <div className="relative z-10 w-full max-w-md px-4">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center h-16 w-16 rounded-xl bg-white/10 backdrop-blur-sm mb-4">
@@ -94,7 +115,7 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              <Button type="submit" className="w-full h-11" loading={loading}>
+              <Button type="submit" className="w-full h-11" disabled={loading}>
                 {loading ? 'Signing in...' : 'Sign In'}
               </Button>
             </form>
@@ -105,6 +126,15 @@ export default function LoginPage() {
           &copy; {new Date().getFullYear()} Mineazy Mining Solutions. All rights reserved.
         </p>
       </div>
+
+      {loading && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm">
+          <div className="text-center">
+            <Loader />
+            <p className="mt-6 text-white text-sm font-medium animate-pulse">Signing in...</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

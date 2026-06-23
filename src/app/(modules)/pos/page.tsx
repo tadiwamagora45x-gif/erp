@@ -78,7 +78,7 @@ export default function POSTerminalPage() {
       const res = await fetch(`/api/inventory/products?${params.toString()}`);
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
-      setProducts(Array.isArray(data) ? data : data.data || []);
+      setProducts(Array.isArray(data) ? data : data.items || []);
     } catch {
       setProducts([]);
     }
@@ -88,7 +88,7 @@ export default function POSTerminalPage() {
     try {
       const res = await fetch('/api/pos/sessions?status=open');
       const data = await res.json();
-      const sessions: Session[] = Array.isArray(data) ? data : data.data || [];
+      const sessions: Session[] = Array.isArray(data) ? data : data.items || [];
       setSession(sessions.length > 0 ? sessions[0] : null);
     } catch {
       setSession(null);
@@ -201,20 +201,27 @@ export default function POSTerminalPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId: session.id,
-          items: cart.map((item) => ({
+          lines: cart.map((item) => ({
             productId: item.product.id,
+            productName: item.product.name,
             quantity: item.quantity,
             unitPrice: item.product.sellingPrice,
           })),
           subtotal,
-          tax,
+          taxAmount: tax,
           discount,
           total,
-          paymentMethod,
-          amountReceived: parseFloat(amountReceived) || total,
+          payments: [{
+            method: paymentMethod,
+            amount: parseFloat(amountReceived) || total,
+          }],
         }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Transaction failed');
+        return;
+      }
       setLastTransaction(data.data || data);
       setPaymentDialogOpen(false);
       setReceiptDialogOpen(true);

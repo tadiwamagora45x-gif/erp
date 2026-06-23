@@ -22,7 +22,7 @@ export function Sheet({ open, onClose, title, description, children, side = 'rig
         className={cn(
           'fixed top-0 bottom-0 z-50 flex flex-col bg-white border-l border-slate-200 shadow-lg',
           side === 'right' ? 'right-0' : 'left-0',
-          'w-full max-w-md animate-in slide-in-from-right',
+          'w-full max-w-md',
           className
         )}
       >

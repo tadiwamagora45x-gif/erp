@@ -53,7 +53,7 @@ export default function LedgerPage() {
       if (dateTo) params.set('dateTo', dateTo);
       const res = await fetch(`/api/financial/ledger?${params}`);
       const json = await res.json();
-      setData(json);
+      setData(json.items || []);
     } catch (e) {
       console.error('Failed to fetch ledger', e);
     } finally {

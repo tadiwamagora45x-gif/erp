@@ -1,6 +1,7 @@
 'use client';
 
 import { useSession, signOut } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { Avatar } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Menu, LogOut, User, Settings, ChevronLeft } from 'lucide-react';
@@ -13,6 +14,7 @@ interface HeaderProps {
 
 export function Header({ collapsed, onToggleSidebar }: HeaderProps) {
   const { data: session } = useSession();
+  const router = useRouter();
   const user = session?.user;
 
   return (
@@ -47,11 +49,11 @@ export function Header({ collapsed, onToggleSidebar }: HeaderProps) {
             </div>
           }
         >
-          <DropdownMenuItem onClick={() => {}}>
+          <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
             <User className="h-4 w-4" />
             Profile
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => {}}>
+          <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
             <Settings className="h-4 w-4" />
             Settings
           </DropdownMenuItem>
