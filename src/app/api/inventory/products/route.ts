@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const sort = sp.sort || 'createdAt';
   const order = sp.order || 'desc';
   const page = sp.page || 1;
-  const limit = sp.limit || 50;
+  const limit = sp.limit || 5000;
   const where: Record<string, unknown> = {};
   if (search) {
     where.OR = [

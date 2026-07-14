@@ -65,7 +65,7 @@ export function parseListParams(searchParams: URLSearchParams): ApiListParams {
     search: searchParams.get('search') || undefined,
     status: searchParams.get('status') || undefined,
     page: parseInt(searchParams.get('page') || '1'),
-    limit: parseInt(searchParams.get('limit') || '50'),
+    limit: parseInt(searchParams.get('limit') || '5000'),
     sort: searchParams.get('sort') || 'createdAt',
     order: (searchParams.get('order') as 'asc' | 'desc') || 'desc',
   };

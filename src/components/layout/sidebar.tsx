@@ -93,6 +93,13 @@ const navGroups = [
       { label: 'Products', href: '/inventory/products', icon: 'Package' },
       { label: 'Sales Orders', href: '/inventory/sales-orders', icon: 'ShoppingCart' },
       { label: 'Purchase Orders', href: '/inventory/purchase-orders', icon: 'Truck' },
+      { label: 'RMA Returns', href: '/rma', icon: 'RefreshCw' },
+    ],
+  },
+  {
+    group: 'Procurement',
+    items: [
+      { label: 'Requisitions & RFQs', href: '/procurement', icon: 'ClipboardList' },
     ],
   },
   {
@@ -151,6 +158,7 @@ const navGroups = [
   {
     group: 'System',
     items: [
+      { label: 'Documents', href: '/documents', icon: 'FileText' },
       { label: 'My Profile', href: '/dashboard/profile', icon: 'User' },
       { label: 'Settings', href: '/dashboard/settings', icon: 'Settings' },
     ],

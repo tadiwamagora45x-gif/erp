@@ -1,0 +1,7 @@
+2026-07-13T13:38:21.127Z === Starting install ===
+2026-07-13T13:38:21.143Z Node: v24.16.0 / win32
+2026-07-13T13:38:21.144Z Running npm install --ignore-scripts...
+2026-07-13T13:38:21.297Z npm install FAILED: Command failed: "/home9/npivfupq/nodevenv/payroll/20/bin/npm" install --ignore-scripts 2>&1
+2026-07-13T13:38:21.299Z stderr: The system cannot find the path specified.
+
+2026-07-13T13:38:21.339Z Fallback server on port 3002

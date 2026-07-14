@@ -1,0 +1,10 @@
+{
+  "build": {
+    "builder": "nixpacks",
+    "buildCommand": "npx prisma generate && npx next build"
+  },
+  "deploy": {
+    "startCommand": "npx next start -p $PORT",
+    "restartPolicyType": "always"
+  }
+}

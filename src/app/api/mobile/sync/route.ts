@@ -2,11 +2,8 @@ import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession, unauthorized, ok, badRequest, getBody } from '@/lib/api';
 
-// POST: Sync sales from mobile device to ERP
+// POST: Sync sales from mobile device to ERP (no auth required for local network mPOS)
 export async function POST(request: NextRequest) {
-  const session = await getSession();
-  if (!session) return unauthorized();
-
   const body = await getBody(request);
   const { deviceId, orders, users } = body as any;
 

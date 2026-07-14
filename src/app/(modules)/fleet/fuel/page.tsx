@@ -9,11 +9,11 @@ import { Fuel, Search, DollarSign, Gauge, Coins } from 'lucide-react';
 
 interface FuelRecord {
   id: string;
-  vehicleId: string;
-  vehicle?: { id: string; plateNumber: string };
+  truckId: string;
+  truckPlate: string;
   date: string;
   driverId: string;
-  driver?: { id: string; name: string };
+  driverName: string;
   litres: number;
   cost: number;
   odometer: number;
@@ -63,9 +63,9 @@ export default function FuelPage() {
 
   if (loading) return <div className="p-6"><Loader /></div>;
 
-  const totalLitres = data.reduce((s, r) => s + (r.litres || 0), 0);
-  const totalCost = data.reduce((s, r) => s + (r.cost || 0), 0);
-  const totalOdometer = data.reduce((s, r) => s + (r.odometer || 0), 0);
+  const totalLitres = data.reduce((s, r) => s + (Number(r.litres) || 0), 0);
+  const totalCost = data.reduce((s, r) => s + (Number(r.cost) || 0), 0);
+  const totalOdometer = data.reduce((s, r) => s + (Number(r.odometer) || 0), 0);
   const avgConsumption = totalOdometer > 0 ? (totalOdometer / totalLitres) : 0;
   const costPerKm = totalOdometer > 0 ? (totalCost / totalOdometer) : 0;
 
@@ -160,12 +160,12 @@ export default function FuelPage() {
             <TableBody>
               {data.map((record) => (
                 <TableRow key={record.id}>
-                  <TableCell className="font-mono text-xs font-medium">{record.vehicle?.plateNumber || '-'}</TableCell>
+                  <TableCell className="font-mono text-xs font-medium">{record.truckPlate || '-'}</TableCell>
                   <TableCell className="text-xs">{record.date}</TableCell>
-                  <TableCell className="text-xs">{record.driver?.name || '-'}</TableCell>
-                  <TableCell className="text-right font-mono text-xs">{record.litres?.toLocaleString()} L</TableCell>
-                  <TableCell className="text-right font-mono font-semibold">${(record.cost || 0).toLocaleString()}</TableCell>
-                  <TableCell className="text-right font-mono text-xs">{record.odometer?.toLocaleString()} km</TableCell>
+                  <TableCell className="text-xs">{record.driverName || '-'}</TableCell>
+                  <TableCell className="text-right font-mono text-xs">{Number(record.litres || 0).toLocaleString()} L</TableCell>
+                  <TableCell className="text-right font-mono font-semibold">${Number(record.cost || 0).toLocaleString()}</TableCell>
+                  <TableCell className="text-right font-mono text-xs">{Number(record.odometer || 0).toLocaleString()} km</TableCell>
                   <TableCell className="text-xs">{record.location || '-'}</TableCell>
                 </TableRow>
               ))}

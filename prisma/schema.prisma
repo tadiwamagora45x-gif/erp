@@ -1108,3 +1108,176 @@ model ErpMobileSyncLog {
   @@map("erp_mobile_sync_logs")
 }
 
+// ============ PROCUREMENT ============
+
+model ErpPurchaseRequisition {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  prNumber        String   @unique @map("pr_number")
+  requestedBy     String   @map("requested_by")
+  requestorName   String?  @map("requestor_name")
+  department      String?
+  requiredDate    DateTime? @map("required_date")
+  status          String   @default("Draft")
+  notes           String?  @db.Text
+  totalAmount     Decimal  @default(0) @db.Decimal(15, 2) @map("total_amount")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  lines           ErpRequisitionLine[]
+
+  @@map("erp_purchase_requisitions")
+}
+
+model ErpRequisitionLine {
+  id          String   @id @default(uuid())
+  prId        String   @map("pr_id")
+  pr          ErpPurchaseRequisition @relation(fields: [prId], references: [id], onDelete: Cascade)
+  productId   String?  @map("product_id")
+  productName String   @map("product_name")
+  description String?
+  quantity    Decimal  @db.Decimal(15, 2)
+  unit        String   @default("each")
+  estimatedUnitPrice Decimal @default(0) @db.Decimal(15, 2) @map("estimated_unit_price")
+  total       Decimal  @default(0) @db.Decimal(15, 2)
+
+  @@map("erp_requisition_lines")
+}
+
+model ErpRfq {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  rfqNumber       String   @unique @map("rfq_number")
+  title           String
+  status          String   @default("Draft")
+  createdBy       String   @map("created_by")
+  deadlineDate    DateTime? @map("deadline_date")
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  lines           ErpRfqLine[]
+  quotes          ErpSupplierQuote[]
+
+  @@map("erp_rfqs")
+}
+
+model ErpRfqLine {
+  id          String   @id @default(uuid())
+  rfqId       String   @map("rfq_id")
+  rfq         ErpRfq @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  productId   String?  @map("product_id")
+  productName String   @map("product_name")
+  description String?
+  quantity    Decimal  @db.Decimal(15, 2)
+  unit        String   @default("each")
+
+  @@map("erp_rfq_lines")
+}
+
+model ErpSupplierQuote {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  rfqId           String   @map("rfq_id")
+  rfq             ErpRfq @relation(fields: [rfqId], references: [id])
+  supplierId      String?  @map("supplier_id")
+  supplierName    String   @map("supplier_name")
+  quoteNumber     String?  @map("quote_number")
+  subtotal        Decimal  @db.Decimal(15, 2)
+  taxAmount       Decimal  @default(0) @db.Decimal(15, 2) @map("tax_amount")
+  total           Decimal  @db.Decimal(15, 2)
+  deliveryDays    Int      @default(0) @map("delivery_days")
+  paymentTerms    String?  @map("payment_terms")
+  status          String   @default("Received")
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  lines           ErpSupplierQuoteLine[]
+
+  @@map("erp_supplier_quotes")
+}
+
+model ErpSupplierQuoteLine {
+  id          String   @id @default(uuid())
+  quoteId     String   @map("quote_id")
+  quote       ErpSupplierQuote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  productId   String?  @map("product_id")
+  productName String   @map("product_name")
+  quantity    Decimal  @db.Decimal(15, 2)
+  unitPrice   Decimal  @db.Decimal(15, 2) @map("unit_price")
+  total       Decimal  @db.Decimal(15, 2)
+
+  @@map("erp_supplier_quote_lines")
+}
+
+// ============ RMA / RETURNS ============
+
+model ErpRma {
+  id              String   @id @default(uuid())
+  companyId       String   @default("") @map("company_id")
+  rmaNumber       String   @unique @map("rma_number")
+  salesOrderId    String?  @map("sales_order_id")
+  customerId      String?  @map("customer_id")
+  customerName    String   @map("customer_name")
+  returnReason    String   @map("return_reason")
+  status          String   @default("Pending")
+  inspectionNotes String?  @map("inspection_notes")
+  inspectedBy     String?  @map("inspected_by")
+  inspectedAt     DateTime? @map("inspected_at")
+  resolution      String?
+  creditNoteAmount Decimal @default(0) @db.Decimal(15, 2) @map("credit_note_amount")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  lines           ErpRmaLine[]
+
+  @@map("erp_rmas")
+}
+
+model ErpRmaLine {
+  id          String   @id @default(uuid())
+  rmaId       String   @map("rma_id")
+  rma         ErpRma @relation(fields: [rmaId], references: [id], onDelete: Cascade)
+  productId   String?  @map("product_id")
+  productName String   @map("product_name")
+  quantity    Decimal  @db.Decimal(15, 2)
+  unitPrice   Decimal  @db.Decimal(15, 2) @map("unit_price")
+  reason      String?
+  condition   String   @default("Used")
+
+  @@map("erp_rma_lines")
+}
+
+// ============ DOCUMENT MANAGEMENT ============
+
+model ErpDocument {
+  id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
+  fileName    String   @map("file_name")
+  fileType    String   @map("file_type")
+  fileSize    Int      @map("file_size")
+  fileData    String   @db.LongText @map("file_data")
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  description String?
+  uploadedBy  String   @map("uploaded_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("erp_documents")
+}
+
+// ============ BARCODE / QR ============
+
+model ErpBarcode {
+  id          String   @id @default(uuid())
+  companyId   String   @default("") @map("company_id")
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  barcodeValue String  @unique @map("barcode_value")
+  barcodeType String   @default("CODE128") @map("barcode_type")
+  label       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("erp_barcodes")
+}
+

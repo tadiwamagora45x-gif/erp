@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>mPOS Data Sync</title>
+<style>body{font-family:monospace;padding:20px;background:#0f172a;color:#e2e8f0}pre{background:#1e293b;padding:10px;border-radius:8px;max-height:300px;overflow:auto}</style></head>
+<body>
+<h2>mPOS Console Sync Script</h2>
+<p>Copy this entire script, then:</p>
+<ol>
+<li>Open your mPOS app in the browser</li>
+<li>Press F12 to open Developer Tools</li>
+<li>Go to the Console tab</li>
+<li>Paste this script and press Enter</li>
+</ol>
+<pre id="script" style="white-space:pre-wrap;word-break:break-all;font-size:11px">
+// mPOS → ERP Sync Script
+(async function() {
+  const ERP = 'http://localhost:3001';
+  const DB = 'mineazy';
+  
+  function openDB() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open(DB, 2);
+      req.onsuccess = e => res(e.target.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+  
+  function getAll(db, store) {
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).getAll();
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+
+  const db = await openDB();
+  const orders = await getAll(db, 'orders');
+  const users = await getAll(db, 'users');
+  const deviceId = 'mpos-' + Date.now();
+
+  console.log('Syncing', orders.length, 'orders,', users.length, 'users');
+
+  await fetch(ERP + '/api/mobile/device', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({deviceId, deviceName:'mPOS Browser', platform:'web'})
+  });
+
+  const res = await fetch(ERP + '/api/mobile/sync', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({deviceId, orders, users: users.map(u => ({id:u.id, displayName:u.displayName||u.id, role:u.role||'sales_rep'}))})
+  });
+
+  const result = await res.json();
+  console.log('Sync complete:', result);
+  alert('Synced ' + (result.orders || 0) + ' orders, ' + (result.users || 0) + ' users!');
+  
+  // Clear local data
+  if (confirm('Clear local data after sync?')) {
+    for (const s of ['orders','cart','sync']) {
+      const tx = db.transaction(s, 'readwrite');
+      tx.objectStore(s).clear();
+      await new Promise(r => tx.oncomplete = r);
+    }
+    console.log('Local data cleared');
+  }
+})();
+</pre>
+</body></html>

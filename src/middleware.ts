@@ -3,9 +3,15 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { checkApiAccess } from '@/lib/authz';
 
-const PUBLIC_PATHS = ['/login', '/api/auth'];
+const PUBLIC_PATHS = ['/login', '/api/auth', '/api/mobile'];
+const CHATBOT_PATH = '/api/chatbot';
 
-function isPublicPath(pathname: string): boolean {
+function isPublicPath(pathname: string, request: NextRequest): boolean {
+  if (pathname === CHATBOT_PATH) {
+    const apiKey = request.headers.get('x-api-key');
+    const expectedKey = process.env.CHATBOT_API_KEY || 'mineazy-chatbot-sync-key-2026';
+    if (apiKey === expectedKey) return true;
+  }
   return PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 }
 
@@ -21,7 +27,7 @@ function isStaticAsset(pathname: string): boolean {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (isPublicPath(pathname) || isStaticAsset(pathname)) {
+  if (isPublicPath(pathname, request) || isStaticAsset(pathname)) {
     return NextResponse.next();
   }
 

@@ -68,11 +68,13 @@ export default function FleetDashboardPage() {
     try {
       setLoading(true);
       const res = await fetch('/api/fleet/dashboard');
-      if (!res.ok) throw new Error('Failed to fetch');
+      if (!res.ok) throw new Error(`Failed: ${res.status}`);
       const json = await res.json();
+      console.log('Fleet dashboard data:', json);
       setData({ ...defaultData, ...json });
     } catch (e) {
       console.error('Failed to fetch dashboard data', e);
+      alert('Dashboard load error: ' + (e as Error).message);
     } finally {
       setLoading(false);
     }

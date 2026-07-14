@@ -123,7 +123,12 @@ export default function ChatbotPage() {
           <h2 className="text-2xl font-bold text-slate-900">Chatbot</h2>
           <p className="text-slate-500 mt-1">WhatsApp Business Assistant Dashboard</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => window.open('http://localhost:3000', '_blank')}>
+        <Button variant="secondary" size="sm" onClick={() => {
+          const chatbotUrl = window.location.hostname === 'localhost' 
+            ? 'http://localhost:4000' 
+            : window.location.origin.replace('3005', '4000');
+          window.open(chatbotUrl, '_blank');
+        }}>
           <ExternalLink className="h-4 w-4 mr-2" />
           Open Chatbot App
         </Button>
@@ -152,12 +157,12 @@ export default function ChatbotPage() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                 {[
-                  { label: 'Conversations', value: dashboard.totalConversations || 0, icon: MessageCircle, color: 'text-blue-600' },
-                  { label: 'Active Chats', value: dashboard.activeConversations || 0, icon: Phone, color: 'text-green-600' },
-                  { label: 'New Orders', value: dashboard.newQuotations || 0, icon: ShoppingCart, color: 'text-amber-600' },
-                  { label: 'Open Tickets', value: dashboard.openTickets || 0, icon: Ticket, color: 'text-red-600' },
-                  { label: 'Customers', value: dashboard.totalCustomers || 0, icon: Users, color: 'text-purple-600' },
-                  { label: 'Products', value: dashboard.totalProducts || 0, icon: Package, color: 'text-indigo-600' },
+                  { label: 'Conversations', value: dashboard.stats?.totalConversations || 0, icon: MessageCircle, color: 'text-blue-600' },
+                  { label: 'Active Chats', value: dashboard.stats?.activeConversations || 0, icon: Phone, color: 'text-green-600' },
+                  { label: 'New Orders', value: dashboard.stats?.newQuotations || 0, icon: ShoppingCart, color: 'text-amber-600' },
+                  { label: 'Open Tickets', value: dashboard.stats?.openTickets || 0, icon: Ticket, color: 'text-red-600' },
+                  { label: 'Customers', value: dashboard.stats?.totalCustomers || 0, icon: Users, color: 'text-purple-600' },
+                  { label: 'Products', value: dashboard.stats?.totalProducts || 0, icon: Package, color: 'text-indigo-600' },
                 ].map((stat) => (
                   <Card key={stat.label}>
                     <CardContent className="p-4">
@@ -192,7 +197,7 @@ export default function ChatbotPage() {
                 <Card>
                   <CardHeader><CardTitle className="text-lg">Open Tickets</CardTitle></CardHeader>
                   <CardContent>
-                    {(dashboard.openTicketsList || []).map((t: any) => (
+                    {(dashboard.recentTickets || []).map((t: any) => (
                       <div key={t.id} className="flex items-center justify-between py-2 border-b last:border-0">
                         <div className="flex-1">
                           <p className="text-sm font-medium">{t.subject}</p>

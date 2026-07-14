@@ -45,11 +45,8 @@ export async function GET(request: NextRequest) {
   });
 }
 
-// POST: Register/heartbeat from a device
+// POST: Register/heartbeat from a device (no auth required for local network mPOS)
 export async function POST(request: NextRequest) {
-  const session = await getSession();
-  if (!session) return unauthorized();
-
   const body = await getBody(request);
   const { deviceId, deviceName, platform, appVersion } = body as any;
   if (!deviceId) return badRequest('deviceId required');
